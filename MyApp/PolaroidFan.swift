@@ -30,5 +30,5 @@ struct PolaroidFan: View {
 }
 
 #Preview {
-    PolaroidFan(cluster: MemoryCluster(center: Memory.mockData[0].location, memories: Memory.mockData))
+    PolaroidFan(cluster: MemoryCluster(center: Memory.mockData[0].location, memories: Memory.mockData, latSum: 135.14307, longSum: 7.2901))
 }

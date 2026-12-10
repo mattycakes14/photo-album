@@ -28,4 +28,12 @@ struct MemoryCluster: Identifiable {
     let id = UUID()
     let center: Coordinate
     var memories: [Memory]
+    
+    var latSum: Double
+    var longSum: Double
+    
+    var displayCenter: Coordinate {
+        let n = Double(memories.count)
+        return Coordinate(latitude: latSum / n, longitude: longSum / n)
+    }
 }

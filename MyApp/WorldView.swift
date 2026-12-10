@@ -21,20 +21,30 @@ struct WorldView: View {
                 
                 if memoryLocation.distance(from: memoryClusterLocation) <= radius {
                     clusters[i].memories.append(memory)
+                    clusters[i].latSum += memory.location.latitude
+                    clusters[i].longSum += memory.location.longitude
                     memoryPlaced = true
                     break
                 }
             }
             if !memoryPlaced {
-                clusters.append(MemoryCluster(center: memory.location, memories: [memory]))
+                clusters.append(MemoryCluster(center: memory.location, memories: [memory], latSum: memory.location.latitude, longSum: memory.location.longitude))
             }
         }
         return clusters
     }
+    
+    private var clusters: [MemoryCluster] {
+        cluster(memories: Memory.mockData)
+    }
+    
     var body: some View {
-        Map{
-            ForEach(Memory.mockData) {
-                mem in Marker(mem.caption, coordinate: CLLocationCoordinate2D(latitude: mem.location.latitude, longitude: mem.location.longitude))
+        Map {
+            ForEach(clusters) { cluster in
+                Annotation("", coordinate: CLLocationCoordinate2D(latitude: cluster.displayCenter.latitude,
+                                                                  longitude: cluster.displayCenter.longitude), anchor: .bottom) {
+                    PolaroidFan(cluster: cluster).scaleEffect(0.3, anchor: .bottom)
+                }
             }
         }
     }
