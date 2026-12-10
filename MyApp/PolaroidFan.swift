@@ -8,11 +8,27 @@
 import SwiftUI
 
 struct PolaroidFan: View {
+    let cluster: MemoryCluster
+    
+    private var display: [Memory] {
+        Array(cluster.memories.prefix(3))
+    }
+    
+    private func angle(for index: Int) -> Double {
+        let spread = 10.0
+        let middle = Double(display.count - 1) / 2
+        return (Double(index) - middle) * spread
+    }
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack(){
+            ForEach(Array(display.enumerated()), id: \.element.id) {
+                index, memory in PolaroidCard(memory: memory, geocodedLocation: "test").rotationEffect(.degrees(angle(for: index)), anchor: .bottom)
+            }
+        }
     }
 }
 
 #Preview {
-    PolaroidFan()
+    PolaroidFan(cluster: MemoryCluster(center: Memory.mockData[0].location, memories: Memory.mockData))
 }
