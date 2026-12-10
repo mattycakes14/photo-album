@@ -11,8 +11,26 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "MyApp", "target-membership": [ "MyApp" ] },
     {
+      "kind": "folder",
+      "path": "MyApp",
+      "target-membership": [
+        "MyApp",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "MyApp",
+          "exclusions": [
+            ".gitignore",
+          ],
+        }, {
+          "build-phase": "MyApp/compile-sources",
+          "inclusions": [
+            ".gitignore",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
