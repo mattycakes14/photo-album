@@ -17,7 +17,9 @@ struct WorldView: View {
     @State private var mode: MapMode = .individual
     /// The cluster shown in the full-screen viewer; nil means the viewer is closed.
     @State private var selectedCluster: MemoryCluster?
-    
+    /// Whether the profile sheet (friends + sign out) is showing.
+    @State private var showProfile = false
+
     private func cluster(memories: [Memory], radius: Double = 50_000) -> [MemoryCluster]{
         var clusters: [MemoryCluster] = []
         
@@ -70,11 +72,20 @@ struct WorldView: View {
                 }
             }
             .overlay(alignment: .top) {
-                Picker("View", selection: $mode) {
-                    Text("Me").tag(MapMode.individual)
-                    Text("Community").tag(MapMode.community)
+                // Picker and profile button side by side so they don't overlap
+                HStack {
+                    Picker("View", selection: $mode) {
+                        Text("Me").tag(MapMode.individual)
+                        Text("Community").tag(MapMode.community)
+                    }
+                    .pickerStyle(.segmented)
+
+                    Button("Profile", systemImage: "person.crop.circle.fill") {
+                        showProfile = true
+                    }
+                    .labelStyle(.iconOnly)
+                    .font(.largeTitle)
                 }
-                .pickerStyle(.segmented)
                 .padding(.horizontal)
             }
             
@@ -99,6 +110,11 @@ struct WorldView: View {
             }
         }
         .animation(.easeInOut, value: selectedCluster?.id)
+        // Half-height panel over the map; drag up for full screen
+        .sheet(isPresented: $showProfile) {
+            ProfileView()
+                .presentationDetents([.medium, .large])
+        }
         // A cluster from the old mode shouldn't stay open after switching
         .onChange(of: mode) {
             selectedCluster = nil
