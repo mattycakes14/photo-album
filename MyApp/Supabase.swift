@@ -10,5 +10,6 @@ import Supabase
 
 let supabase = SupabaseClient(
     supabaseURL: URL(string: "https://mfvomicmtvrvzgvysthx.supabase.co")!,
-    supabaseKey: "sb_publishable_kjHb_yuhKpCI7NLCzVpydg_ehSZDSeC"
+    supabaseKey: "sb_publishable_kjHb_yuhKpCI7NLCzVpydg_ehSZDSeC",
+    options: SupabaseClientOptions(auth: .init(emitLocalSessionAsInitialSession: true))
 )
