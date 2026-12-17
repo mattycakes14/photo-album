@@ -10,9 +10,9 @@ struct RootView: View {
             case .loading:
                 ProgressView()
             case .signedOut:
-                Text("Sign in screen goes here")       // replace with SignInView()
+                SignInView()
             case .needsProfile:
-                Text("Pick a username screen goes here") // replace with CreateProfileView()
+                CreateProfileView()
             case .signedIn:
                 WorldView()
             }
