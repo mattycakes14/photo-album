@@ -7,6 +7,7 @@
 
 import SwiftUI
 import MapKit
+import Supabase
 /// Which memories the map shows.
 enum MapMode: Hashable {
     case individual   // only my memories
@@ -14,11 +15,16 @@ enum MapMode: Hashable {
 }
 
 struct WorldView: View {
+    @Environment(AuthStore.self) private var auth
+    /// Every memory RLS lets us see: mine + my friends'
+    @State private var memories: [Memory] = []
     @State private var mode: MapMode = .individual
     /// The cluster shown in the full-screen viewer; nil means the viewer is closed.
     @State private var selectedCluster: MemoryCluster?
     /// Whether the profile sheet (friends + sign out) is showing.
     @State private var showProfile = false
+    /// Whether the upload sheet (pick photo, location, caption) is showing.
+    @State private var showUpload = false
 
     private func cluster(memories: [Memory], radius: Double = 50_000) -> [MemoryCluster]{
         var clusters: [MemoryCluster] = []
@@ -49,9 +55,26 @@ struct WorldView: View {
     private var visibleMemories: [Memory] {
         switch mode {
         case .individual:
-            Memory.mockData.filter { $0.ownerID == MockUsers.me }
+            memories.filter { $0.ownerID == myID }
         case .community:
-            Memory.mockData.filter { $0.ownerID == MockUsers.me || MockUsers.myFriends.contains($0.ownerID) }
+            memories                       // RLS already limited it to me + friends
+        }
+    }
+
+    private var myID: UUID? {
+        if case .signedIn(let id) = auth.state { return id }
+        return nil
+    }
+
+    private func loadMemories() async {
+        do {
+            memories = try await supabase
+                .from("memories")
+                .select()
+                .execute()
+                .value
+        } catch {
+            print("Failed to load memories:", error)
         }
     }
     
@@ -88,7 +111,14 @@ struct WorldView: View {
                 }
                 .padding(.horizontal)
             }
-            
+            .overlay(alignment: .bottom) {
+                Button("Upload", systemImage: "plus") {
+                    showUpload = true
+                }
+                .buttonStyle(.borderedProminent)
+                .padding()
+            }
+
             // checks if our state for selectedCluster isn't nil
             if let cluster = selectedCluster {
                 Color.black.opacity(0.6)
@@ -115,7 +145,11 @@ struct WorldView: View {
             ProfileView()
                 .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showUpload, onDismiss: { Task { await loadMemories() } }) {
+            UploadView()
+        }
         // A cluster from the old mode shouldn't stay open after switching
+        .task { await loadMemories() }
         .onChange(of: mode) {
             selectedCluster = nil
         }
@@ -124,4 +158,5 @@ struct WorldView: View {
 
 #Preview {
     WorldView()
+        .environment(AuthStore())
 }

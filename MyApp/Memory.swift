@@ -17,13 +17,15 @@ struct Memory: Identifiable, Equatable {
         case photo
         case video
     }
-    let id = UUID()
+    var id = UUID()   // var so decoded rows can set the database id
     /// The user who uploaded this memory.
     let ownerID: UUID
     let location: Coordinate
     var caption: String
     let media: Media
     let date: Date
+    /// Where the image lives in the Storage bucket (nil for mock data)
+    var storagePath: String? = nil
 }
 
 /// Stand-in users until there is real sign-in.
@@ -45,4 +47,28 @@ extension Memory {
         Memory(ownerID: MockUsers.alex, location: Coordinate(latitude: 48.85837, longitude: 2.29448), caption: "Eiffel Tower", media: .photo, date: Date()),
         Memory(ownerID: MockUsers.sam, location: Coordinate(latitude: 35.65952, longitude: 139.70055), caption: "Shibuya crossing", media: .video, date: Date()),
     ]
+}
+
+// Turns a row from the memories table into a Memory
+extension Memory: Decodable {
+    enum CodingKeys: String, CodingKey {
+        case id, latitude, longitude, caption
+        case ownerID = "owner_id"
+        case mediaType = "media_type"
+        case storagePath = "storage_path"
+        case takenAt = "taken_at"
+    }
+
+    init(from decoder: Decoder) throws {
+        let row = try decoder.container(keyedBy: CodingKeys.self)
+        id = try row.decode(UUID.self, forKey: .id)
+        ownerID = try row.decode(UUID.self, forKey: .ownerID)
+        // The table has two separate columns; we combine them into our Coordinate
+        location = Coordinate(latitude: try row.decode(Double.self, forKey: .latitude),
+                              longitude: try row.decode(Double.self, forKey: .longitude))
+        caption = try row.decode(String.self, forKey: .caption)
+        media = try row.decode(String.self, forKey: .mediaType) == "video" ? .video : .photo
+        date = try row.decode(Date.self, forKey: .takenAt)
+        storagePath = try row.decode(String.self, forKey: .storagePath)
+    }
 }
