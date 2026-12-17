@@ -14,7 +14,7 @@ struct MemoryViewer: View {
     var body: some View {
         TabView {
             ForEach(cluster.memories) { memory in
-                PolaroidCard(memory: memory, geocodedLocation: "")
+                PolaroidCard(memory: memory, geocodedLocation: "", isFullScreen: true)
             }
         }
         .tabViewStyle(.page)
