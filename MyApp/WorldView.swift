@@ -8,11 +8,13 @@
 import SwiftUI
 import MapKit
 struct WorldView: View {
+    /// The cluster shown in the full-screen viewer; nil means the viewer is closed.
+    @State private var selectedCluster: MemoryCluster?
     
     private func cluster(memories: [Memory], radius: Double = 50_000) -> [MemoryCluster]{
         var clusters: [MemoryCluster] = []
         
-        for memory in memories{
+        for memory in memories {
             let memoryLocation = CLLocation(latitude: memory.location.latitude, longitude: memory.location.longitude)
             var memoryPlaced: Bool = false
             
@@ -39,14 +41,39 @@ struct WorldView: View {
     }
     
     var body: some View {
-        Map {
-            ForEach(clusters) { cluster in
-                Annotation("", coordinate: CLLocationCoordinate2D(latitude: cluster.displayCenter.latitude,
-                                                                  longitude: cluster.displayCenter.longitude), anchor: .bottom) {
-                    PolaroidFan(cluster: cluster).scaleEffect(0.3, anchor: .bottom)
+        ZStack {
+            Map {
+                ForEach(clusters) { cluster in
+                    Annotation("", coordinate: CLLocationCoordinate2D(latitude: cluster.displayCenter.latitude,
+                                                                      longitude: cluster.displayCenter.longitude), anchor: .bottom) {
+                        PolaroidFan(cluster: cluster)
+                            .scaleEffect(0.3, anchor: .bottom)
+                            .onTapGesture { selectedCluster = cluster }
+                    }
                 }
             }
+            
+            // checks if our state for selectedCluster isn't nil
+            if let cluster = selectedCluster {
+                Color.black.opacity(0.6)
+                    .ignoresSafeArea()
+                    .onTapGesture { selectedCluster = nil }
+                    .transition(.opacity)
+                
+                MemoryViewer(cluster: cluster)
+                    .overlay(alignment: .topTrailing) {
+                        Button("Close", systemImage: "xmark.circle.fill") {
+                            selectedCluster = nil
+                        }
+                        .labelStyle(.iconOnly)
+                        .font(.largeTitle)
+                        .foregroundStyle(.white)
+                        .padding()
+                    }
+                    .transition(.opacity)
+            }
         }
+        .animation(.easeInOut, value: selectedCluster?.id)
     }
 }
 
