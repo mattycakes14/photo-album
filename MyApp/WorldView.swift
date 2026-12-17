@@ -7,7 +7,14 @@
 
 import SwiftUI
 import MapKit
+/// Which memories the map shows.
+enum MapMode: Hashable {
+    case individual   // only my memories
+    case community    // mine plus my friends'
+}
+
 struct WorldView: View {
+    @State private var mode: MapMode = .individual
     /// The cluster shown in the full-screen viewer; nil means the viewer is closed.
     @State private var selectedCluster: MemoryCluster?
     
@@ -36,8 +43,18 @@ struct WorldView: View {
         return clusters
     }
     
+    /// The memories for the current mode; the map and clustering don't care which mode produced them.
+    private var visibleMemories: [Memory] {
+        switch mode {
+        case .individual:
+            Memory.mockData.filter { $0.ownerID == MockUsers.me }
+        case .community:
+            Memory.mockData.filter { $0.ownerID == MockUsers.me || MockUsers.myFriends.contains($0.ownerID) }
+        }
+    }
+    
     private var clusters: [MemoryCluster] {
-        cluster(memories: Memory.mockData)
+        cluster(memories: visibleMemories)
     }
     
     var body: some View {
@@ -51,6 +68,14 @@ struct WorldView: View {
                             .onTapGesture { selectedCluster = cluster }
                     }
                 }
+            }
+            .overlay(alignment: .top) {
+                Picker("View", selection: $mode) {
+                    Text("Me").tag(MapMode.individual)
+                    Text("Community").tag(MapMode.community)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
             }
             
             // checks if our state for selectedCluster isn't nil
@@ -74,6 +99,10 @@ struct WorldView: View {
             }
         }
         .animation(.easeInOut, value: selectedCluster?.id)
+        // A cluster from the old mode shouldn't stay open after switching
+        .onChange(of: mode) {
+            selectedCluster = nil
+        }
     }
 }
 

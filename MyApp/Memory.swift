@@ -18,16 +18,31 @@ struct Memory: Identifiable, Equatable {
         case video
     }
     let id = UUID()
+    /// The user who uploaded this memory.
+    let ownerID: UUID
     let location: Coordinate
     var caption: String
     let media: Media
     let date: Date
 }
 
+/// Stand-in users until there is real sign-in.
+enum MockUsers {
+    static let me = UUID()
+    static let alex = UUID()
+    static let sam = UUID()
+    static let myFriends = [alex, sam]
+}
+
 extension Memory {
     static let mockData: [Memory] = [
-        Memory(location: Coordinate(latitude: 41.38574, longitude: 2.19706), caption: "Pacha club", media: .photo, date: Date()),
-        Memory(location: Coordinate(latitude: 41.38552, longitude: 2.19698), caption: "Shoko club", media: .photo, date: Date()),
-        Memory(location: Coordinate(latitude: 52.37181, longitude: 4.89606), caption: "Amsterdam Red Light district", media: .video, date: Date()),
+        // Mine
+        Memory(ownerID: MockUsers.me, location: Coordinate(latitude: 41.38574, longitude: 2.19706), caption: "Pacha club", media: .photo, date: Date()),
+        Memory(ownerID: MockUsers.me, location: Coordinate(latitude: 41.38552, longitude: 2.19698), caption: "Shoko club", media: .photo, date: Date()),
+        Memory(ownerID: MockUsers.me, location: Coordinate(latitude: 52.37181, longitude: 4.89606), caption: "Amsterdam Red Light district", media: .video, date: Date()),
+        // Friends'
+        Memory(ownerID: MockUsers.alex, location: Coordinate(latitude: 41.40363, longitude: 2.17436), caption: "Sagrada Familia", media: .photo, date: Date()),
+        Memory(ownerID: MockUsers.alex, location: Coordinate(latitude: 48.85837, longitude: 2.29448), caption: "Eiffel Tower", media: .photo, date: Date()),
+        Memory(ownerID: MockUsers.sam, location: Coordinate(latitude: 35.65952, longitude: 139.70055), caption: "Shibuya crossing", media: .video, date: Date()),
     ]
 }

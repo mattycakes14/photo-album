@@ -14,12 +14,14 @@ struct ContentView: View {
 
 #Playground {
     var test1 = Memory(
+        ownerID: MockUsers.me,
         location: Coordinate(latitude: 10.0, longitude: 20.0),
         caption: "Test",
         media: .photo,
         date: Date()
     )
     var test2 = Memory(
+        ownerID: MockUsers.me,
         location: Coordinate(latitude: 10.0, longitude: 20.0),
         caption: "Test",
         media: .photo,

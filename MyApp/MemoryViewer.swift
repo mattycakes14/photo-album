@@ -25,6 +25,6 @@ struct MemoryViewer: View {
 #Preview {
     ZStack {
         Color.black.opacity(0.6).ignoresSafeArea()
-        MemoryViewer(cluster: MemoryCluster(center: Memory.mockData[0].location, memories: Memory.mockData, latSum: 135.14307, longSum: 7.2901))
+        MemoryViewer(cluster: MemoryCluster(center: Memory.mockData[0].location, memories: Array(Memory.mockData.prefix(3)), latSum: 135.14307, longSum: 7.2901))
     }
 }
